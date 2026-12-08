@@ -3,14 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Our SACCO | Secure Member Portal</title>
-<meta name="description" content="Savings, loans, dividends and statements for our SACCO members and officers.">
+<title>SACCO Secure Portal</title>
+<meta name="description" content="Savings, loans, dividends and statements for SACCO members and officers.">
 <meta name="theme-color" content="#0B3B36">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Our SACCO | Secure Member Portal">
+<meta property="og:title" content="SACCO Secure Portal">
 <meta property="og:description" content="Check your shares, savings, loan schedule, dividends and statements.">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230F766E'/%3E%3Ctext x='50' y='70' font-size='58' text-anchor='middle' fill='%23FBBF24' font-family='sans-serif' font-weight='bold'%3ES%3C/text%3E%3C/svg%3E">
 <style>
   html,body{margin:0;padding:0;height:100%;background:#F4F3EE;overflow:hidden}
@@ -31,31 +29,29 @@
   #fail{display:none;max-width:340px;text-align:center;font-size:13px;line-height:1.5;color:#B91C1C}
   #fail button{margin-top:12px;padding:10px 16px;border:0;border-radius:10px;background:#0F766E;color:#fff;
                font-weight:700;font-size:14px;cursor:pointer}
-  noscript{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;
-           text-align:center;font-family:sans-serif;color:#B91C1C;background:#F4F3EE;z-index:3}
 </style>
 </head>
 <body>
 <div id="wrap">
   <div id="boot">
     <div class="crest">S</div>
-    <div style="font-weight:800;font-size:17px">Our SACCO</div>
+    <div style="font-weight:800;font-size:17px">SACCO Secure Portal</div>
     <div class="bar"><i></i></div>
     <div class="msg" id="bootMsg">Opening the secure portal...</div>
     <div id="fail">
-      The portal is taking longer than usual to load. This is usually a slow connection.
+      The portal is taking longer than usual to load.
       <br><button type="button" onclick="location.reload()">Reload</button>
     </div>
   </div>
-  <iframe id="app" title="Our SACCO secure portal" allow="clipboard-read; clipboard-write"></iframe>
+  <iframe id="app" title="SACCO secure portal" allow="clipboard-read; clipboard-write"></iframe>
 </div>
-<noscript>JavaScript is required to use the secure SACCO portal. Please enable it and reload.</noscript>
 <script>
-  var BASE = "https://script.google.com/macros/s/AKfycby0BLnl-ES_XpX1SxWk0NyuvNyVQm5RE4jjkejK2nCKxXsVJHeKKYXsnSo23asjog44oQ/exec";
+  /* MUST equal the Deployment URL shown in S-FMIS Tools > Governance > Build & Deployment Info.
+     One deployment, edited in place. Never create a second deployment for the same workbook. */
+  var BASE = "https://script.google.com/macros/s/AKfycbzzPzh9ZvxzZ-O5Gn3xryWbjaOBfqCVquosdUnDVWRpY1w_LML4S9FCme-BwrEryzDAmQ/exec";
   var f = document.getElementById('app');
   var boot = document.getElementById('boot');
   var fail = document.getElementById('fail');
-  var msg = document.getElementById('bootMsg');
   var loaded = false;
   f.addEventListener('load', function () {
     loaded = true;
@@ -63,9 +59,7 @@
     setTimeout(function () { boot.style.display = 'none'; }, 450);
   });
   f.src = BASE + (window.location.search || '') + (window.location.hash || '');
-  setTimeout(function () {
-    if (!loaded) { msg.textContent = 'Still connecting...'; fail.style.display = 'block'; }
-  }, 12000);
+  setTimeout(function () { if (!loaded) fail.style.display = 'block'; }, 12000);
   window.addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
 </script>
 </body>
