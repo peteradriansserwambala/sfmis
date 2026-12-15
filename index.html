@@ -3,92 +3,79 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>My SACCO - Secure Member Portal</title>
-<meta name="description" content="Access your shares, savings, loans and statements. Official portal for My SACCO members and officers.">
-<meta name="theme-color" content="#0F766E">
-<meta property="og:type" content="website">
-<meta property="og:title" content="My SACCO - Secure Member Portal">
-<meta property="og:description" content="Track your savings, apply for loans, and view statements 24/7.">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230F766E'/%3E%3Ctext x='50' y='70' font-size='58' text-anchor='middle' fill='%23FBBF24' font-family='sans-serif' font-weight='bold'%3EM%3C/text%3E%3C/svg%3E">
+<title>SACCO Secure Portal</title>
+<meta name="description" content="Savings, loans, dividends and statements for SACCO members and officers.">
+<meta name="theme-color" content="#0B3B36">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230F766E'/%3E%3Ctext x='50' y='70' font-size='58' text-anchor='middle' fill='%23FBBF24' font-family='sans-serif' font-weight='bold'%3ES%3C/text%3E%3C/svg%3E">
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   html,body{height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
   #wrap{position:fixed;inset:0;display:flex;flex-direction:column}
-  #header{background:linear-gradient(120deg,#06231F,#0F766E);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:14px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
-  #header img{width:44px;height:44px;border-radius:11px;object-fit:contain;background:#fff;padding:4px}
-  #header h1{font-size:18px;font-weight:800;letter-spacing:-.3px}
-  #header p{font-size:12px;opacity:.85;margin-top:2px}
+  #header{background:linear-gradient(120deg,#06231F,#0F766E);color:#fff;padding:12px 18px;
+          display:flex;align-items:center;gap:12px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+  #header.hide{display:none}
+  #header .crest{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;
+                 background:rgba(255,255,255,.14);color:#FBBF24;font-weight:900;font-size:18px}
+  #header h1{font-size:16px;font-weight:800;letter-spacing:-.2px}
+  #header p{font-size:11.5px;opacity:.82;margin-top:1px}
   #frame{flex:1;border:0;width:100%;height:100%}
-  #boot{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#F4F3EE;z-index:10;transition:opacity .4s}
+  #boot{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+        justify-content:center;gap:14px;background:#F4F3EE;z-index:10;transition:opacity .4s}
   #boot.hide{opacity:0;pointer-events:none}
-  .spinner{width:44px;height:44px;border:4px solid #E4E1D6;border-top-color:#0F766E;border-radius:50%;animation:spin 1s linear infinite}
+  .spinner{width:42px;height:42px;border:4px solid #E4E1D6;border-top-color:#0F766E;
+           border-radius:50%;animation:spin 1s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
   #boot p{font-size:13px;color:#5C6B66}
-  #fail{display:none;max-width:340px;text-align:center;font-size:13px;line-height:1.5;color:#B91C1C;padding:20px}
-  #fail button{margin-top:12px;padding:10px 16px;border:0;border-radius:10px;background:#0F766E;color:#fff;font-weight:700;font-size:14px;cursor:pointer}
-  @media(max-width:640px){#header{padding:12px 14px}#header h1{font-size:16px}#header p{font-size:11px}}
+  #fail{display:none;max-width:330px;text-align:center;font-size:13px;line-height:1.5;color:#B91C1C;padding:18px}
+  #fail button{margin-top:12px;padding:10px 16px;border:0;border-radius:10px;background:#0F766E;
+               color:#fff;font-weight:700;font-size:14px;cursor:pointer}
 </style>
 </head>
 <body>
 <div id="wrap">
   <div id="header">
-    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230F766E'/%3E%3Ctext x='50' y='70' font-size='58' text-anchor='middle' fill='%23FBBF24' font-family='sans-serif' font-weight='bold'%3EM%3C/text%3E%3C/svg%3E" alt="My SACCO" id="logo">
-    <div>
-      <h1 id="saccoName">My SACCO</h1>
-      <p id="saccoTag">Secure Member Portal</p>
-    </div>
+    <div class="crest">S</div>
+    <div><h1>SACCO Secure Portal</h1><p>Members and officers</p></div>
   </div>
-  <iframe id="frame" title="SACCO Portal" allow="clipboard-read; clipboard-write"></iframe>
+  <iframe id="frame" title="SACCO portal" allow="clipboard-read; clipboard-write"></iframe>
   <div id="boot">
     <div class="spinner"></div>
-    <p id="bootMsg">Loading the secure portal...</p>
-    <div id="fail">
-      The portal is taking longer than usual to load.
-      <br><button type="button" onclick="location.reload()">Reload</button>
-    </div>
+    <p id="bootMsg">Opening the secure portal…</p>
+    <div id="fail">The portal is taking longer than usual to load.
+      <br><button type="button" onclick="location.reload()">Reload</button></div>
   </div>
 </div>
 <script>
-  /* ====== CONFIGURATION ======
-     Replace this URL with your Apps Script deployment URL.
-     Get it from: Extensions > Apps Script > Deploy > Manage deployments > Web app URL
-  */
-  var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby8g-_RQ-OQcj924x7XUuYXBhwQHoWRzT2VPWbZTZj_JBCQpdNGWFTctv7SW2_ea_k2OQ/exec";
-  
-  /* Optional: Override branding from Settings_Accounts if you want the GitHub page
-     to match without editing this file. Leave blank to use defaults above. */
-  var CUSTOM_LOGO = "";
-  var CUSTOM_NAME = "";
-  var CUSTOM_TAG = "";
-  
+  /* Must equal the Deployment URL in S-FMIS Tools > Governance > Build & Deployment Info.
+     One deployment, edited in place. Never create a second deployment for this workbook. */
+  var BASE = "https://script.google.com/macros/s/AKfycbxOR1BJh6wPWm2JU8uZLlGPmVkxO7nGhikl2SpkXziBJpc3sr533llpKEmhPQJ0LcwTZg/exec";
+
   var frame = document.getElementById('frame');
-  var boot = document.getElementById('boot');
-  var fail = document.getElementById('fail');
+  var boot  = document.getElementById('boot');
+  var fail  = document.getElementById('fail');
+  var header= document.getElementById('header');
   var loaded = false;
-  
-  frame.addEventListener('load', function() {
+
+  frame.addEventListener('load', function () {
     loaded = true;
     boot.classList.add('hide');
-    setTimeout(function() { boot.style.display = 'none'; }, 450);
+    setTimeout(function () { boot.style.display = 'none'; }, 450);
   });
-  
-  frame.src = APPS_SCRIPT_URL + (window.location.search || '') + (window.location.hash || '');
-  
-  setTimeout(function() {
-    if (!loaded) {
-      document.getElementById('bootMsg').style.display = 'none';
-      fail.style.display = 'block';
-    }
+  frame.src = BASE + (window.location.search || '') + (window.location.hash || '');
+  setTimeout(function () {
+    if (!loaded) { document.getElementById('bootMsg').style.display = 'none'; fail.style.display = 'block'; }
   }, 12000);
-  
-  window.addEventListener('pageshow', function(e) {
-    if (e.persisted) location.reload();
-  });
-  
-  /* Apply custom branding if set */
-  if (CUSTOM_LOGO) document.getElementById('logo').src = CUSTOM_LOGO;
-  if (CUSTOM_NAME) document.getElementById('saccoName').textContent = CUSTOM_NAME;
-  if (CUSTOM_TAG) document.getElementById('saccoTag').textContent = CUSTOM_TAG;
+
+  /* The banner belongs to the public home page only. The app signals
+     its state; once a session exists the banner is removed. */
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (!d || d.sfmis === undefined) return;
+    if (d.sfmis === 'authed') header.classList.add('hide');
+    else header.classList.remove('hide');
+  }, false);
+
+  window.addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
 </script>
 </body>
 </html>
