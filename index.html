@@ -48,26 +48,38 @@
 <script>
   /* Must equal the Deployment URL in S-FMIS Tools > Governance > Build & Deployment Info.
      One deployment, edited in place. Never create a second deployment for this workbook. */
-  var BASE = "https://script.google.com/macros/s/AKfycbxOR1BJh6wPWm2JU8uZLlGPmVkxO7nGhikl2SpkXziBJpc3sr533llpKEmhPQJ0LcwTZg/exec";
+  var BASE = "https://script.google.com/macros/s/AKfycbz0h-w77OQrxWTZcfEss9a8dhUdB5cKwIobKB3SKPVbdU6k-aNvHwdIQTP0OGQoKT0RRQ/exec";
 
-  var frame = document.getElementById('frame');
-  var boot  = document.getElementById('boot');
-  var fail  = document.getElementById('fail');
-  var header= document.getElementById('header');
+  var frame  = document.getElementById('app');
+  var boot   = document.getElementById('boot');
+  var fail   = document.getElementById('fail');
+  var header = document.getElementById('header');
   var loaded = false;
 
   frame.addEventListener('load', function () {
     loaded = true;
     boot.classList.add('hide');
     setTimeout(function () { boot.style.display = 'none'; }, 450);
+    try { frame.contentWindow.focus(); } catch (e) {}
   });
   frame.src = BASE + (window.location.search || '') + (window.location.hash || '');
+
   setTimeout(function () {
     if (!loaded) { document.getElementById('bootMsg').style.display = 'none'; fail.style.display = 'block'; }
   }, 12000);
 
-  /* The banner belongs to the public home page only. The app signals
-     its state; once a session exists the banner is removed. */
+  /* Keys pressed while focus sits on this wrapper are forwarded inward,
+     so the supplier console opens regardless of which frame has focus. */
+  document.addEventListener('keydown', function (e) {
+    var k = String(e.key || '').toLowerCase();
+    var hit = (e.altKey && e.shiftKey && k === 'v') || (e.ctrlKey && e.shiftKey && k === 'd');
+    if (!hit) return;
+    e.preventDefault();
+    try { frame.contentWindow.postMessage({ sfmisCmd: 'vendor' }, '*'); } catch (err) {}
+    try { frame.contentWindow.focus(); } catch (err) {}
+  }, true);
+
+  /* The banner belongs to the public home page only. */
   window.addEventListener('message', function (e) {
     var d = e.data;
     if (!d || d.sfmis === undefined) return;
