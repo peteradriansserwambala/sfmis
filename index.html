@@ -3,64 +3,92 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SACCO Secure Portal</title>
-<meta name="description" content="Savings, loans, dividends and statements for SACCO members and officers.">
-<meta name="theme-color" content="#0B3B36">
+<title>My SACCO - Secure Member Portal</title>
+<meta name="description" content="Access your shares, savings, loans and statements. Official portal for My SACCO members and officers.">
+<meta name="theme-color" content="#0F766E">
 <meta property="og:type" content="website">
-<meta property="og:title" content="SACCO Secure Portal">
-<meta property="og:description" content="Check your shares, savings, loan schedule, dividends and statements.">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230F766E'/%3E%3Ctext x='50' y='70' font-size='58' text-anchor='middle' fill='%23FBBF24' font-family='sans-serif' font-weight='bold'%3ES%3C/text%3E%3C/svg%3E">
+<meta property="og:title" content="My SACCO - Secure Member Portal">
+<meta property="og:description" content="Track your savings, apply for loans, and view statements 24/7.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230F766E'/%3E%3Ctext x='50' y='70' font-size='58' text-anchor='middle' fill='%23FBBF24' font-family='sans-serif' font-weight='bold'%3EM%3C/text%3E%3C/svg%3E">
 <style>
-  html,body{margin:0;padding:0;height:100%;background:#F4F3EE;overflow:hidden}
-  #wrap{position:fixed;inset:0}
-  iframe{position:absolute;inset:0;width:100%;height:100%;height:100dvh;border:0;display:block}
-  #boot{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
-        gap:14px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#0B3B36;
-        background:#F4F3EE;z-index:2;transition:opacity .4s}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  #wrap{position:fixed;inset:0;display:flex;flex-direction:column}
+  #header{background:linear-gradient(120deg,#06231F,#0F766E);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:14px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+  #header img{width:44px;height:44px;border-radius:11px;object-fit:contain;background:#fff;padding:4px}
+  #header h1{font-size:18px;font-weight:800;letter-spacing:-.3px}
+  #header p{font-size:12px;opacity:.85;margin-top:2px}
+  #frame{flex:1;border:0;width:100%;height:100%}
+  #boot{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#F4F3EE;z-index:10;transition:opacity .4s}
   #boot.hide{opacity:0;pointer-events:none}
-  .crest{width:62px;height:62px;border-radius:17px;display:flex;align-items:center;justify-content:center;
-         background:linear-gradient(140deg,#0F766E,#4F46E5);color:#FBBF24;font-weight:900;font-size:28px;
-         box-shadow:0 10px 26px rgba(15,118,110,.3)}
-  .bar{width:170px;height:5px;border-radius:3px;background:#E4E1D6;overflow:hidden}
-  .bar i{display:block;height:100%;width:40%;border-radius:3px;background:linear-gradient(90deg,#14B8A6,#F59E0B);
-         animation:slide 1.1s ease-in-out infinite}
-  @keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(320%)}}
-  .msg{font-size:13px;color:#5C6B66}
-  #fail{display:none;max-width:340px;text-align:center;font-size:13px;line-height:1.5;color:#B91C1C}
-  #fail button{margin-top:12px;padding:10px 16px;border:0;border-radius:10px;background:#0F766E;color:#fff;
-               font-weight:700;font-size:14px;cursor:pointer}
+  .spinner{width:44px;height:44px;border:4px solid #E4E1D6;border-top-color:#0F766E;border-radius:50%;animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #boot p{font-size:13px;color:#5C6B66}
+  #fail{display:none;max-width:340px;text-align:center;font-size:13px;line-height:1.5;color:#B91C1C;padding:20px}
+  #fail button{margin-top:12px;padding:10px 16px;border:0;border-radius:10px;background:#0F766E;color:#fff;font-weight:700;font-size:14px;cursor:pointer}
+  @media(max-width:640px){#header{padding:12px 14px}#header h1{font-size:16px}#header p{font-size:11px}}
 </style>
 </head>
 <body>
 <div id="wrap">
+  <div id="header">
+    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230F766E'/%3E%3Ctext x='50' y='70' font-size='58' text-anchor='middle' fill='%23FBBF24' font-family='sans-serif' font-weight='bold'%3EM%3C/text%3E%3C/svg%3E" alt="My SACCO" id="logo">
+    <div>
+      <h1 id="saccoName">My SACCO</h1>
+      <p id="saccoTag">Secure Member Portal</p>
+    </div>
+  </div>
+  <iframe id="frame" title="SACCO Portal" allow="clipboard-read; clipboard-write"></iframe>
   <div id="boot">
-    <div class="crest">S</div>
-    <div style="font-weight:800;font-size:17px">SACCO Secure Portal</div>
-    <div class="bar"><i></i></div>
-    <div class="msg" id="bootMsg">Opening the secure portal...</div>
+    <div class="spinner"></div>
+    <p id="bootMsg">Loading the secure portal...</p>
     <div id="fail">
       The portal is taking longer than usual to load.
       <br><button type="button" onclick="location.reload()">Reload</button>
     </div>
   </div>
-  <iframe id="app" title="SACCO secure portal" allow="clipboard-read; clipboard-write"></iframe>
 </div>
 <script>
-  /* MUST equal the Deployment URL shown in S-FMIS Tools > Governance > Build & Deployment Info.
-     One deployment, edited in place. Never create a second deployment for the same workbook. */
-  var BASE = "https://script.google.com/macros/s/AKfycbzbn1wBRSduXP-h0hfEeetANOmOAXEjK2YPIVrptmbbI2IFC8pLtEpzLu4WTTEtn1AaTw/exec";
-  var f = document.getElementById('app');
+  /* ====== CONFIGURATION ======
+     Replace this URL with your Apps Script deployment URL.
+     Get it from: Extensions > Apps Script > Deploy > Manage deployments > Web app URL
+  */
+  var APPS_SCRIPT_URL = "https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec";
+  
+  /* Optional: Override branding from Settings_Accounts if you want the GitHub page
+     to match without editing this file. Leave blank to use defaults above. */
+  var CUSTOM_LOGO = "";
+  var CUSTOM_NAME = "";
+  var CUSTOM_TAG = "";
+  
+  var frame = document.getElementById('frame');
   var boot = document.getElementById('boot');
   var fail = document.getElementById('fail');
   var loaded = false;
-  f.addEventListener('load', function () {
+  
+  frame.addEventListener('load', function() {
     loaded = true;
     boot.classList.add('hide');
-    setTimeout(function () { boot.style.display = 'none'; }, 450);
+    setTimeout(function() { boot.style.display = 'none'; }, 450);
   });
-  f.src = BASE + (window.location.search || '') + (window.location.hash || '');
-  setTimeout(function () { if (!loaded) fail.style.display = 'block'; }, 12000);
-  window.addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
+  
+  frame.src = APPS_SCRIPT_URL + (window.location.search || '') + (window.location.hash || '');
+  
+  setTimeout(function() {
+    if (!loaded) {
+      document.getElementById('bootMsg').style.display = 'none';
+      fail.style.display = 'block';
+    }
+  }, 12000);
+  
+  window.addEventListener('pageshow', function(e) {
+    if (e.persisted) location.reload();
+  });
+  
+  /* Apply custom branding if set */
+  if (CUSTOM_LOGO) document.getElementById('logo').src = CUSTOM_LOGO;
+  if (CUSTOM_NAME) document.getElementById('saccoName').textContent = CUSTOM_NAME;
+  if (CUSTOM_TAG) document.getElementById('saccoTag').textContent = CUSTOM_TAG;
 </script>
 </body>
 </html>
