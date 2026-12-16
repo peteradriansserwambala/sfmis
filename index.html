@@ -145,14 +145,6 @@ newline inside any JS string literal, no dependency on any other file.
     try { frame.contentWindow.focus(); } catch (err) {}
   }, true);
 
-  /* The banner belongs to the public home page only. */
-  window.addEventListener('message', function (e) {
-    var d = e.data;
-    if (!d || d.sfmis === undefined || !header) return;
-    if (d.sfmis === 'authed') header.classList.add('hide');
-    else header.classList.remove('hide');
-  }, false);
-
   window.addEventListener('pageshow', function (e) {
     if (e.persisted) location.reload();
   });
