@@ -4,38 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SACCO Secure Portal</title>
-<meta name="description" content="Savings, loans, dividends and statements for SACCO members and officers.">
 <meta name="theme-color" content="#0B3B36">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230F766E'/%3E%3Ctext x='50' y='70' font-size='58' text-anchor='middle' fill='%23FBBF24' font-family='sans-serif' font-weight='bold'%3ES%3C/text%3E%3C/svg%3E">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 #wrap{position:fixed;inset:0;display:flex;flex-direction:column}
-#header{background:linear-gradient(120deg,#06231F,#0F766E);color:#fff;padding:12px 18px;
-display:flex;align-items:center;gap:12px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+#header{background:linear-gradient(120deg,#06231F,#0F766E);color:#fff;padding:12px 18px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 #header.hide{display:none}
-#header .crest{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;
-background:rgba(255,255,255,.14);color:#FBBF24;font-weight:900;font-size:18px}
+#header .crest{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.14);color:#FBBF24;font-weight:900;font-size:18px}
 #header h1{font-size:16px;font-weight:800;letter-spacing:-.2px}
 #header p{font-size:11.5px;opacity:.82;margin-top:1px}
 #frame{flex:1;border:0;width:100%;height:100%}
-#boot{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
-justify-content:center;gap:14px;background:#F4F3EE;z-index:10;transition:opacity .4s}
+#boot{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#F4F3EE;z-index:10;transition:opacity .4s}
 #boot.hide{opacity:0;pointer-events:none}
-.spinner{width:42px;height:42px;border:4px solid #E4E1D6;border-top-color:#0F766E;
-border-radius:50%;animation:spin 1s linear infinite}
+.spinner{width:42px;height:42px;border:4px solid #E4E1D6;border-top-color:#0F766E;border-radius:50%;animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 #bootMsg{font-size:13px;color:#5C6B66}
 #fail{display:none;max-width:420px;text-align:center;padding:18px}
 #fail.on{display:block}
 #failMsg{font-size:14px;font-weight:800;line-height:1.5;color:#B91C1C}
 #failHint{font-size:12.5px;line-height:1.6;color:#5C6B66;margin-top:8px}
-#failBase{font-size:11px;color:#8A9691;margin-top:10px;word-break:break-all}
 .failrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
-#failReload{padding:10px 16px;border:0;border-radius:10px;background:#0F766E;color:#fff;
-font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
-#failDirect{padding:10px 16px;border:1px solid #CFE3DE;border-radius:10px;background:#fff;
-color:#0B3B36;font-weight:700;font-size:13px;text-decoration:none}
+#failReload{padding:10px 16px;border:0;border-radius:10px;background:#0F766E;color:#fff;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
+#failDirect{padding:10px 16px;border:1px solid #CFE3DE;border-radius:10px;background:#fff;color:#0B3B36;font-weight:700;font-size:13px;text-decoration:none}
 noscript p{padding:24px;font-size:14px;color:#B91C1C;text-align:center}
 @media (prefers-reduced-motion:reduce){.spinner{animation-duration:2.4s}}
 </style>
@@ -57,178 +49,95 @@ noscript p{padding:24px;font-size:14px;color:#B91C1C;text-align:center}
 <button type="button" id="failReload">Reload</button>
 <a id="failDirect" href="#" rel="noopener">Open the portal directly</a>
 </div>
-<p id="failBase"></p>
 </div>
 </div>
 </div>
 <noscript><p>JavaScript is disabled. Enable it to open the SACCO portal.</p></noscript>
 <script>
-/* =====================================================================
-S-FMIS wrapper | STEP 1 (corrected)
-
-ONE CHANGE: the wrapper must load the portal, or state exactly why not.
-
-PREVIOUS DEFECT (PROBE-16, confirmed statically):
-  the iframe is id="frame"; the script asked for id="app".
-  getElementById('app') -> null
-  null.addEventListener('load', ...) -> TypeError, script halts
-  frame.src = BASE + ...  NEVER RAN -> the portal never loaded.
-
-IN THIS CORRECTION:
-  Inbound message origin policy. The sender of the authed / unauthed
-  message is the Apps Script sandbox frame INSIDE our iframe, not the
-  GitHub host. Its origin is a googleusercontent.com host, not the
-  wrapper's own host. msgOk() checks two things:
-    - e.source.top === window  (we are the top of its frame tree)
-    - e.origin host is script.google.com or ends in .googleusercontent.com
-  The suffix is 22 characters, not 19; the earlier draft had 19 and would
-  have rejected every legitimate message.
-  Outbound (the vendor shortcut) uses the learned innerOrigin once it
-  is known; before then it falls back to '*'.
-
-House rules honoured: ASCII source, HTML entities for glyphs, no raw
-newline inside any JS string literal, no dependency on any other file.
-===================================================================== */
+/* S-FMIS GitHub wrapper. BASE must equal the deployment URL shown in
+   S-FMIS Tools > Governance > Build & Deployment Info. Edit that one
+   deployment in place; never create a second. */
 (function () {
   'use strict';
-
-  /* Must equal S-FMIS Tools > Governance > Build & Deployment Info.
-     One deployment, edited in place. Never create a second deployment. */
   var BASE = 'https://script.google.com/macros/s/AKfycbyv8qOv10TgBcZm1wpNk2UveUTSLaWzn4Tf9tWFCzLAt6Qz_DKv7JPAuTxJrgoCFxXUYQ/exec';
-  var FRAME_ID = 'frame';
-  var TIMEOUT_MS = 12000;
+  var frame = document.getElementById('frame');
+  var boot = document.getElementById('boot');
+  var header = document.getElementById('header');
+  var loaded = false, innerOrigin = '';
 
-  var boot       = document.getElementById('boot');
-  var bootSpin   = document.getElementById('bootSpin');
-  var bootMsg    = document.getElementById('bootMsg');
-  var fail       = document.getElementById('fail');
-  var failMsg    = document.getElementById('failMsg');
-  var failHint   = document.getElementById('failHint');
-  var failBase   = document.getElementById('failBase');
-  var failDirect = document.getElementById('failDirect');
-  var failReload = document.getElementById('failReload');
-  var header     = document.getElementById('header');
-  var frame      = document.getElementById(FRAME_ID);
+  document.getElementById('failReload').addEventListener('click', function () {
+    location.reload();
+  }, false);
 
-  /* Read-only instrument. Re-run PROBE-16 from the console with:
-       sfmisWrapper
-     resolved:true srcSet:true loadEvent:true error:'' is a healthy host.
-     innerOrigin is learned from the first accepted inbound message.
-     rejected lists foreign origins that were refused. */
-  var D = { base: BASE, frameId: FRAME_ID, resolved: false,
-            srcSet: false, loadEvent: false, error: '',
-            innerOrigin: '', rejected: [], startedAt: 0 };
-  window.sfmisWrapper = D;
-
-  function hostOf(u) {
-    var t = String(u).replace(/^https?:\/\//, '');
-    var i = t.indexOf('/');
-    return i === -1 ? t : t.substring(0, i);
-  }
-
-  /* Honest failure: name the fault, keep a way forward, show the host
-     so the operator can compare it with Build & Deployment Info. */
   function stop(msg, hint) {
-    D.error = msg;
-    if (bootSpin) bootSpin.style.display = 'none';
-    if (bootMsg) bootMsg.style.display = 'none';
-    if (failMsg) failMsg.textContent = msg;
-    if (failHint) failHint.textContent = hint || '';
-    if (failBase) failBase.textContent = 'Deployment host: ' + hostOf(BASE);
-    if (failDirect) failDirect.setAttribute('href', BASE);
-    if (fail) fail.className = 'on';
-    if (boot) boot.className = '';
+    document.getElementById('bootSpin').style.display = 'none';
+    document.getElementById('bootMsg').style.display = 'none';
+    document.getElementById('failMsg').textContent = msg;
+    document.getElementById('failHint').textContent = hint || '';
+    document.getElementById('failDirect').setAttribute('href', BASE);
+    document.getElementById('fail').className = 'on';
+    boot.className = '';
   }
 
-  /* ---- Bind everything that must survive a later failure, FIRST. ---- */
-  if (failReload) {
-    failReload.addEventListener('click', function () { location.reload(); }, false);
-  }
-
-  /* ---- Inbound origin policy. ---- */
-  /* The banner belongs to the public home page only. Sender is the Apps
-     Script sandbox frame INSIDE our iframe, not the GitHub host. Two
-     checks: the sender must be a descendant of this window, and its
-     origin host must be a Google script host. */
+  /* Sender is the Apps Script sandbox frame inside our iframe, not the
+     GitHub host: it must be a descendant of this window AND a Google
+     script origin. */
   function msgOk(e) {
     if (!e.source) return false;
     try { if (e.source.top !== window) return false; } catch (err) { return false; }
-    var h = String(e.origin || '').toLowerCase();
-    if (h.indexOf('https://') !== 0) return false;
-    h = h.substring(8);
-    var i = h.indexOf('/');
-    if (i !== -1) h = h.substring(0, i);
-    /* ".googleusercontent.com" is 22 characters. An earlier draft used 19
-       and would have rejected every message from the sandbox. */
-    return h === 'script.google.com' ||
-      (h.length > 22 && h.substring(h.length - 22) === '.googleusercontent.com');
+    var o = String(e.origin || '').toLowerCase();
+    if (o.indexOf('https://') !== 0) return false;
+    var h = o.substring(8).split('/')[0];
+    return h === 'script.google.com' || h.endsWith('.googleusercontent.com');
   }
 
   window.addEventListener('message', function (e) {
-    if (!msgOk(e)) {
-      if (D.rejected.length < 12) D.rejected.push(String(e.origin || 'null'));
-      return;
-    }
-    if (!D.innerOrigin) D.innerOrigin = String(e.origin);
+    if (!msgOk(e)) return;
+    if (!innerOrigin) innerOrigin = String(e.origin);
     var d = e.data;
-    if (!d || d.sfmis === undefined || !header) return;
-    if (d.sfmis === 'authed') header.classList.add('hide');
-    else header.classList.remove('hide');
+    if (!d || d.sfmis === undefined) return;
+    header.classList.toggle('hide', d.sfmis === 'authed');
   }, false);
 
-  /* Keys pressed while focus sits on this wrapper are forwarded inward.
-     Before the first inbound message we do not know the sandbox origin,
-     so we fall back to '*' only for that window; once innerOrigin is
-     learned we post to it exclusively. */
+  /* The supplier console has no visible door: its keyboard shortcut must
+     reach the inner document even when focus sits on this wrapper. */
   document.addEventListener('keydown', function (e) {
     var k = String(e.key || '').toLowerCase();
-    var hit = (e.altKey && e.shiftKey && k === 'v') || (e.ctrlKey && e.shiftKey && k === 'd');
-    if (!hit) return;
+    if (!((e.altKey && e.shiftKey && k === 'v') || (e.ctrlKey && e.shiftKey && k === 'd'))) return;
     e.preventDefault();
-    if (!frame || !frame.contentWindow) return;
-    var target = D.innerOrigin || '*';
-    try { frame.contentWindow.postMessage({ sfmisCmd: 'vendor' }, target); } catch (err) {}
+    if (!frame.contentWindow) return;
+    try { frame.contentWindow.postMessage({ sfmisCmd: 'vendor' }, innerOrigin || '*'); } catch (err) {}
     try { frame.contentWindow.focus(); } catch (err) {}
   }, true);
 
-  window.addEventListener('pageshow', function (e) {
-    if (e.persisted) location.reload();
-  });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
 
-  /* ---- The one guarded operation. ---- */
   if (!frame || String(frame.tagName).toUpperCase() !== 'IFRAME') {
     stop('The portal frame is missing from this page.',
-         'This host page is damaged: no element with id "' + FRAME_ID +
-         '" was found. Restore the wrapper file from source control and reload.');
+         'Restore the wrapper file from source control and reload.');
     return;
   }
-  D.resolved = true;
 
-  /* A cross-origin load event proves navigation completed, NOT that the
-     app booted. The app proves itself via window.__SFMIS_CORE__. */
+  /* A cross-origin load event proves navigation, not that the app booted. */
   frame.addEventListener('load', function () {
-    D.loadEvent = true;
-    if (boot) boot.classList.add('hide');
-    setTimeout(function () { if (boot) boot.style.display = 'none'; }, 450);
-    try { frame.contentWindow.focus(); } catch (e) {}
+    loaded = true;
+    boot.classList.add('hide');
+    setTimeout(function () { boot.style.display = 'none'; }, 450);
+    try { frame.contentWindow.focus(); } catch (err) {}
   }, false);
 
   try {
-    D.startedAt = Date.now();
     frame.src = BASE + (window.location.search || '') + (window.location.hash || '');
-    D.srcSet = true;
   } catch (err) {
-    stop('The portal address could not be set.',
-         String(err && err.message ? err.message : err));
+    stop('The portal address could not be set.', String(err && err.message ? err.message : err));
     return;
   }
 
   setTimeout(function () {
-    if (D.loadEvent) return;
+    if (loaded) return;
     stop('The portal did not finish loading within 12 seconds.',
-         'Check your connection, then reload. If it persists, the deployment ' +
-         'URL below may not match S-FMIS Tools > Governance > Build & Deployment Info.');
-  }, TIMEOUT_MS);
+         'Check your connection and reload. If it persists, the deployment URL may not match Build & Deployment Info.');
+  }, 12000);
 })();
 </script>
 </body>
