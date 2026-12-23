@@ -3,18 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SACCO Secure Portal</title>
+<title>S-FMIS Portal</title>
 <meta name="theme-color" content="#0B3B36">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230F766E'/%3E%3Ctext x='50' y='70' font-size='58' text-anchor='middle' fill='%23FBBF24' font-family='sans-serif' font-weight='bold'%3ES%3C/text%3E%3C/svg%3E">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 #wrap{position:fixed;inset:0;display:flex;flex-direction:column}
-#header{background:linear-gradient(120deg,#06231F,#0F766E);color:#fff;padding:12px 18px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
-#header{display:none!important}
-#header .crest{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.14);color:#FBBF24;font-weight:900;font-size:18px}
-#header h1{font-size:16px;font-weight:800;letter-spacing:-.2px}
-#header p{font-size:11.5px;opacity:.82;margin-top:1px}
 #frame{flex:1;border:0;width:100%;height:100%}
 #boot{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#F4F3EE;z-index:10;transition:opacity .4s}
 #boot.hide{opacity:0;pointer-events:none}
@@ -34,10 +29,6 @@ noscript p{padding:24px;font-size:14px;color:#B91C1C;text-align:center}
 </head>
 <body>
 <div id="wrap">
-<div id="header">
-<div class="crest">S</div>
-<div><h1>SACCO Secure Portal</h1><p>Members and officers</p></div>
-</div>
 <iframe id="frame" title="SACCO portal" allow="clipboard-read; clipboard-write"></iframe>
 <div id="boot">
 <div class="spinner" id="bootSpin"></div>
@@ -47,22 +38,24 @@ noscript p{padding:24px;font-size:14px;color:#B91C1C;text-align:center}
 <p id="failHint"></p>
 <div class="failrow">
 <button type="button" id="failReload">Reload</button>
-<a id="failDirect" href="#" rel="noopener">Open the portal directly</a>
+<a id="failDirect" href="#" target="_blank" rel="noopener">Open the portal directly</a>
 </div>
 </div>
 </div>
 </div>
 <noscript><p>JavaScript is disabled. Enable it to open the SACCO portal.</p></noscript>
 <script>
-/* S-FMIS GitHub wrapper. BASE must equal the deployment URL shown in
-   S-FMIS Tools > Governance > Build & Deployment Info. Edit that one
-   deployment in place; never create a second. */
+/* S-FMIS GitHub wrapper.
+   BASE must equal the deployment you publish New versions to, shown in
+   S-FMIS Tools > Governance > Build & Deployment Info.
+   Edit that ONE deployment in place; never create a second.
+   The wrapper draws no chrome of its own - the portal owns its header. */
 (function () {
   'use strict';
-  var BASE = 'https://script.google.com/macros/s/AKfycbxfcAWEcZ0evkhu8dFFxXLnLRftnbthrrAa1tCDkmYxw7infJgO8ZpjjkXFWeEl23j-6A/exec';
+  var BASE = 'https://script.google.com/macros/s/AKfycbz9DGfhGVbANZW_mEs-Ol8fCfcMmnzQOxZs8X3T7oglcFC0A9Ch8FidHUSFGaOQZq8ypw/exec';
+  var TIMEOUT_MS = 25000;
   var frame = document.getElementById('frame');
   var boot = document.getElementById('boot');
-  var header = document.getElementById('header');
   var loaded = false, innerOrigin = '';
 
   document.getElementById('failReload').addEventListener('click', function () {
@@ -79,9 +72,9 @@ noscript p{padding:24px;font-size:14px;color:#B91C1C;text-align:center}
     boot.className = '';
   }
 
-  /* Sender is the Apps Script sandbox frame inside our iframe, not the
-     GitHub host: it must be a descendant of this window AND a Google
-     script origin. */
+  /* The sender is the Apps Script sandbox frame INSIDE our iframe, not
+     the GitHub host: it must be a descendant of this window AND a
+     Google script origin. */
   function msgOk(e) {
     if (!e.source) return false;
     try { if (e.source.top !== window) return false; } catch (err) { return false; }
@@ -91,16 +84,15 @@ noscript p{padding:24px;font-size:14px;color:#B91C1C;text-align:center}
     return h === 'script.google.com' || h.endsWith('.googleusercontent.com');
   }
 
+  /* Learned once, so the vendor shortcut can be posted to a precise
+     origin instead of '*'. The portal owns all visible chrome. */
   window.addEventListener('message', function (e) {
     if (!msgOk(e)) return;
     if (!innerOrigin) innerOrigin = String(e.origin);
-    var d = e.data;
-    if (!d || d.sfmis === undefined) return;
-    header.classList.toggle('hide', d.sfmis === 'authed');
   }, false);
 
-  /* The supplier console has no visible door: its keyboard shortcut must
-     reach the inner document even when focus sits on this wrapper. */
+  /* The supplier console has no visible door. Its shortcut must reach
+     the inner document even when focus sits on this wrapper. */
   document.addEventListener('keydown', function (e) {
     var k = String(e.key || '').toLowerCase();
     if (!((e.altKey && e.shiftKey && k === 'v') || (e.ctrlKey && e.shiftKey && k === 'd'))) return;
@@ -135,9 +127,10 @@ noscript p{padding:24px;font-size:14px;color:#B91C1C;text-align:center}
 
   setTimeout(function () {
     if (loaded) return;
-    stop('The portal did not finish loading within 12 seconds.',
-         'Check your connection and reload. If it persists, the deployment URL may not match Build & Deployment Info.');
-  }, 12000);
+    stop('The portal is taking longer than usual to open.',
+         'A slow connection or a cold start can take up to half a minute. Wait a moment, then reload. ' +
+         'If it never opens, the deployment URL may not match Build & Deployment Info.');
+  }, TIMEOUT_MS);
 })();
 </script>
 </body>
