@@ -91,6 +91,11 @@ noscript p{padding:24px;font-size:14px;color:#B91C1C;text-align:center}
     if (!innerOrigin) innerOrigin = String(e.origin);
   }, false);
 
+     window.addEventListener('message', function (e) {
+    if (!msgOk(e)) return;
+    if (e.data && e.data.sfmisCmd === 'reload') location.reload();
+  }, false);
+
   /* The supplier console has no visible door. Its shortcut must reach
      the inner document even when focus sits on this wrapper. */
   document.addEventListener('keydown', function (e) {
